@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cahier des Charges - Application de Gestion de Stock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 60px rgba(0,0,0,0.3);
+        }
+
+        .cover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.03) 10px,
+                rgba(255,255,255,0.03) 20px
+            );
+            animation: slide 20s linear infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .cover h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            position: relative;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .cover .subtitle {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            position: relative;
+            opacity: 0.95;
+        }
+
+        .cover .metadata {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            font-size: 1.1em;
+        }
+
+        .metadata-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        nav {
+            background: #2c3e50;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            background: #667eea;
+            transform: translateY(-2px);
+        }
+
+        main {
+            padding: 60px 40px;
+        }
+
+        section {
+            margin-bottom: 80px;
+            scroll-margin-top: 80px;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid #667eea;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100px;
+            height: 4px;
+            background: #764ba2;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.6em;
+            margin: 30px 0 15px 0;
+        }
+
+        h4 {
+            color: #555;
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .feature-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .priority {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .priority-high {
+            background: #ff4757;
+            color: white;
+        }
+
+        .priority-medium {
+            background: #ffa502;
+            color: white;
+        }
+
+        .priority-low {
+            background: #2ed573;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            line-height: 1.5;
+        }
+
+        .user-story {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-left: 5px solid #4caf50;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .user-story::before {
+            content: '📖 ';
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .alert {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            color: #0d47a1;
+        }
+
+        .alert-warning {
+            background: #fff3e0;
+            border-color: #ff9800;
+            color: #e65100;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #1b5e20;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+            margin: 30px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #667eea;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 25px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #667eea;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #667eea;
+        }
+
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+
+        .checklist li {
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding-left: 45px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .checklist li:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .checklist li::before {
+            content: '☐';
+            position: absolute;
+            left: 15px;
+            font-size: 1.3em;
+            color: #667eea;
+        }
+
+        .wireframe {
+            background: white;
+            border: 2px dashed #667eea;
+            padding: 30px;
+            margin: 25px 0;
+            border-radius: 8px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wireframe-title {
+            font-size: 1.4em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .wireframe-description {
+            color: #666;
+            max-width: 600px;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-section h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #667eea;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 1.5em;
+            z-index: 999;
+        }
+
+        .back-to-top:hover {
+            background: #764ba2;
+            transform: translateY(-5px);
+        }
+
+        @media print {
+            .back-to-top, nav {
+                display: none;
+            }
+            
+            .container {
+                box-shadow: none;
+            }
+
+            section {
+                page-break-inside: avoid;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cover h1 {
+                font-size: 2em;
+            }
+
+            .cover .subtitle {
+                font-size: 1.2em;
+            }
+
+            main {
+                padding: 30px 20px;
+            }
+
+            nav ul {
+                flex-direction: column;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline {
+                padding-left: 30px;
+            }
+        }
+        /* Affichage de la date et de l'heure en temps réel */
+.datetime {
+    font-size: 1.1em;
+    color: #fff;
+    margin-top: 10px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+    </style>
+</head>
+<body id="top">
+    <div class="container">
+        <div class="cover">
+            <h1>📦 Cahier des charges</h1>
+            <div class="subtitle">Application de gestion des stocks</div>
+            <div class="subtitle" style="font-size: 1.2em; opacity: 0.9;">PHP/PDO - MySQL</div>
+            <div class="metadata">
+                <div class="metadata-item">
+                    <strong>Version :</strong> 1.0
+                </div>
+                <div class="metadata-item">
+                    <p id="datetime" class="datetime"></p>
+
+                </div>
+                <div class="metadata-item">
+                    <strong>Type :</strong> Application Web
+                </div>
+            </div>
+        </div>
+
+        <nav>
+            <ul>
+                <li><a href="#contexte">Contexte</a></li>
+                <li><a href="#objectifs">Objectifs</a></li>
+                <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+                <li><a href="#technique">Spécifications</a></li>
+                <li><a href="#database">Base de données</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#user-stories">User Stories</a></li>
+                <li><a href="#maquettes">Maquettes</a></li>
+                <li><a href="#securite">Sécurité</a></li>
+                <li><a href="#planning">Planning</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="contexte">
+                <h2>📋 Contexte du projet</h2>
+                
+                <div class="card">
+                    <h3>Présentation</h3>
+                    <p>L'application de gestion de stock est une solution web destinée aux petites et moyennes entreprises pour gérer leur inventaire de manière simple et efficace. 
+                      <br>  Elle permet de suivre les niveaux de stock en temps réel, d'être alerté sur les stocks faibles, et d'exporter les données pour analyse.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Problématique</h3>
+                    <p>Les petites entreprises ont besoin d'un outil simple pour :</p>
+                    <ul>
+                        <li>Suivre leurs stocks sans système complexe et coûteux</li>
+                        <li>Être alertées quand un produit doit être réapprovisionné</li>
+                        <li>Consulter l'état de leur inventaire à tout moment</li>
+                        <li>Exporter les données pour comptabilité ou analyse</li>
+                        <li>Gérer plusieurs utilisateurs avec authentification sécurisée</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>🎯 Cible :</strong> PME, artisans, commerçants ayant entre 10 et 500 références produits
+                </div>
+            </section>
+
+            <section id="objectifs">
+                <h2>🎯 Objectifs du projet</h2>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🚀</div>
+                        <div class="feature-title">Simplicité</div>
+                        <p>Interface intuitive accessible sans formation, utilisable immédiatement par tout utilisateur.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <div class="feature-title">Performance</div>
+                        <p>Temps de réponse rapide, affichage instantané des produits, même avec plusieurs centaines de références.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <div class="feature-title">Sécurité</div>
+                        <p>Protection contre les attaques courantes (XSS, CSRF, SQL Injection), authentification robuste.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📱</div>
+                        <div class="feature-title">Responsive</div>
+                        <p>Utilisation sur ordinateur, tablette et smartphone avec une interface adaptée.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-title">Analyse</div>
+                        <p>Export CSV pour exploitation des données dans Excel ou autres outils d'analyse.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">⚠️</div>
+                        <div class="feature-title">Alertes</div>
+                        <p>Notifications visuelles et sonores pour les produits nécessitant un réapprovisionnement.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="fonctionnalites">
+                <h2>⚙️ Fonctionnalités Détaillées</h2>
+
+                <h3>1. Authentification <span class="priority priority-high">PRIORITÉ HAUTE</span></h3>
+                <div class="card">
+                    <h4>FR-AUTH-01 : Connexion utilisateur</h4>
+                    <p><strong>Description :</strong> Système de connexion sécurisé permettant l'accès à l'application.</p>
+                    <ul>
+                        <li>Page de login avec formulaire username/email + password</li>
+                        <li>Validation côté serveur des identifiants</li>
+                        <li>Vérification avec password_hash/password_verify</li>
+                        <li>Création de session après authentification réussie</li>
+                        <li>Protection CSRF avec token</li>
+                        <li>Messages d'erreur génériques (pas "username incorrect")</li>
+                    </ul>
+                    <p><strong>Critères d'acceptation :</strong></p>
+                    <ul class="checklist">
+                        <li>L'utilisateur peut se connecter avec username ou email</li>
+                        <li>Le mot de passe est masqué pendant la saisie</li>
+                        <li>Un message d'erreur s'affiche si identifiants incorrects</li>
+                        <li>L'utilisateur est redirigé vers index.php après connexion</li>
+                        <li>La session persiste pendant 2 heures</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>FR-AUTH-02 : Déconnexion</h4>
+                    <p><strong>Description :</strong> Possibilité de se déconnecter proprement.</p>
+                    <ul>
+                        <li>Bouton "Déconnexion" visible sur toutes les pages</li>
+                        <li>Confirmation avant déconnexion (popup JavaScript)</li>
+                        <li>Destruction complète de la session</li>
+                        <li>Suppression du cookie de session</li>
+                        <li>Redirection vers login.php avec message de confirmation</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>FR-AUTH-03 : Inscription (Admin uniquement)</h4>
+                    <p><strong>Description :</strong> Création de nouveaux utilisateurs par l'administrateur.</p>
+                    <ul>
+                        <li>Page d'administration accessible uniquement par user "admin"</li>
+                        <li>Formulaire d'inscription avec username, email, password</li>
+                        <li>Validation : username min 3 caractères, email valide, password min 6 caractères</li>
+                        <li>Vérification d'unicité du username et email</li>
+                        <li>Hashage sécurisé du mot de passe avec password_hash()</li>
+                    </ul>
+                </div>
+
+                <h3>2. Gestion des produits <span class="priority priority-high">PRIORITÉ HAUTE</span></h3>
+                <div class="card">
+                    <h4>FR-PROD-01 : Affichage de la liste des produits</h4>
+                    <p><strong>Description :</strong> Visualisation de tous les produits en stock sous forme de cartes.</p>
+                    <ul>
+                        <li>Affichage en grille responsive (3 colonnes desktop, 2 tablette, 1 mobile)</li>
+                        <li>Chaque carte affiche : nom, stock actuel, boutons d'action</li>
+                        <li>Indicateur visuel pour stock faible (≤5 unités) : fond rouge</li>
+                        <li>Animation d'apparition des cartes au chargement</li>
+                        <li>Message "Aucun produit" si liste vide</li>
+                    </ul>
+                    <p><strong>Données affichées :</strong></p>
+                    <ul class="checklist">
+                        <li>ID du produit</li>
+                        <li>Nom du produit</li>
+                        <li>Quantité en stock</li>
+                        <li>Alerte visuelle si stock ≤ 5</li>
+                        <li>Date de dernière modification</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>FR-PROD-02 : Ajout d'un produit</h4>
+                    <p><strong>Description :</strong> Création d'un nouveau produit dans l'inventaire.</p>
+                    <ul>
+                        <li>Formulaire avec champs : Nom (texte), Stock initial (nombre ≥ 0)</li>
+                        <li>Bouton "Ajouter produit"</li>
+                        <li>Validation : nom non vide, stock numérique ≥ 0</li>
+                        <li>Insertion en base de données avec date de création</li>
+                        <li>Affichage immédiat du nouveau produit (sans recharger la page)</li>
+                        <li>Message de confirmation "Produit ajouté avec succès"</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>FR-PROD-03 : Modification d'un produit</h4>
+                    <p><strong>Description :</strong> Édition du nom et du stock d'un produit existant.</p>
+                    <ul>
+                        <li>Bouton "Modifier" sur chaque carte produit</li>
+                        <li>Remplissage automatique du formulaire avec données actuelles</li>
+                        <li>Changement du bouton "Ajouter" en "Modifier"</li>
+                        <li>Update en base de données avec date de modification</li>
+                        <li>Mise à jour immédiate de la carte (sans recharger)</li>
+                        <li>Message "Produit modifié avec succès"</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>FR-PROD-04 : Suppression d'un produit</h4>
+                    <p><strong>Description :</strong> Retrait d'un produit de l'inventaire.</p>
+                    <ul>
+                        <li>Bouton "Supprimer" sur chaque carte produit</li>
+                        <li>Popup de confirmation JavaScript "Êtes-vous sûr ?"</li>
+                        <li>Suppression en base de données (DELETE)</li>
+                        <li>Disparition de la carte avec animation</li>
+                        <li>Mise à jour des statistiques</li>
+                        <li>Message "Produit supprimé avec succès"</li>
+                    </ul>
+                </div>
+
+                <h3>3. Gestion du Stock <span class="priority priority-high">PRIORITÉ HAUTE</span></h3>
+                <div class="card">
+                    <h4>FR-STOCK-01 : Augmentation du stock</h4>
+                    <p><strong>Description :</strong> Ajout d'une unité au stock d'un produit.</p>
+                    <ul>
+                        <li>Bouton "+" sur chaque carte produit</li>
+                        <li>Incrémentation de 1 unité en base (UPDATE stock = stock + 1)</li>
+                        <li>Mise à jour instantanée du nombre affiché</li>
+                        <li>Suppression de l'alerte rouge si stock dépasse 5</li>
+                        <li>Message "Stock ajouté pour [nom du produit]"</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>FR-STOCK-02 : Diminution du stock</h4>
+                    <p><strong>Description :</strong> Retrait d'une unité au stock d'un produit.</p>
+                    <ul>
+                        <li>Bouton "-" sur chaque carte produit</li>
+                        <li>Vérification que stock > 0 avant décrémentation</li>
+                        <li>Décrémentation de 1 unité (UPDATE stock = stock - 1)</li>
+                        <li>Mise à jour instantanée du nombre</li>
+                        <li>Alerte visuelle si stock passe à ≤ 5</li>
+                        <li>Alerte sonore si stock devient faible</li>
+                        <li>Message différent selon niveau : "Stock réduit" ou "⚠️ Stock faible"</li>
+                    </ul>
+                </div>
+
+                <h3>4. Statistiques <span class="priority priority-medium">PRIORITÉ MOYENNE</span></h3>
+                <div class="card">
+                    <h4>FR-STAT-01 : Barre de statistiques</h4>
+                    <p><strong>Description :</strong> Affichage de statistiques globales en temps réel.</p>
+                    <ul>
+                        <li>Barre horizontale en haut avec 3 indicateurs</li>
+                        <li><strong>Total produits :</strong> nombre de produits différents</li>
+                        <li><strong>Stock total :</strong> somme de tous les stocks</li>
+                        <li><strong>Alertes :</strong> nombre de produits avec stock ≤ 5</li>
+                        <li>Mise à jour automatique après chaque action</li>
+                        <li>Animation des chiffres lors des changements</li>
+                    </ul>
+                </div>
+
+                <h3>5. Export de Données <span class="priority priority-medium">PRIORITÉ MOYENNE</span></h3>
+                <div class="card">
+                    <h4>FR-EXPORT-01 : Export CSV</h4>
+                    <p><strong>Description :</strong> Téléchargement des données au format CSV.</p>
+                    <ul>
+                        <li>Bouton "Exporter CSV" dans le formulaire</li>
+                        <li>Génération d'un fichier CSV avec BOM UTF-8</li>
+                        <li>Séparateur : point-virgule (;) pour Excel français</li>
+                        <li>En-tête avec date/heure de génération</li>
+                        <li>Colonnes : ID, Nom, Stock, Alerte (Oui/Non)</li>
+                        <li>Section récapitulatif avec totaux</li>
+                        <li>Nom du fichier : stocks_du_JJ-MM-AAAA_HH-MM-SS.csv</li>
+                        <li>Téléchargement automatique dans le navigateur</li>
+                    </ul>
+                </div>
+
+                <h3>6. Administration <span class="priority priority-low">PRIORITÉ BASSE</span></h3>
+                <div class="card">
+                    <h4>FR-ADMIN-01 : Gestion des utilisateurs</h4>
+                    <p><strong>Description :</strong> Interface d'administration réservée à l'admin.</p>
+                    <ul>
+                        <li>Accès limité au user "admin" uniquement</li>
+                        <li>Affichage de tous les utilisateurs dans un tableau</li>
+                        <li>Colonnes : ID, Username, Email, Date création, Dernière connexion, Statut</li>
+                        <li>Formulaire de création de nouvel utilisateur</li>
+                        <li>Statistiques : nombre total, actifs, ayant déjà connecté</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="technique">
+                <h2>💻 Spécifications techniques</h2>
+
+                <h3>Technologies requises</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Technologie</th>
+                            <th>Version minimale</th>
+                            <th>Usage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>PHP</strong></td>
+                            <td>7.4+</td>
+                            <td>Backend, logique métier</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MySQL</strong></td>
+                            <td>5.7+ ou 8.0+</td>
+                            <td>Base de données</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PDO</strong></td>
+                            <td>Intégré PHP</td>
+                            <td>Connexion base de données</td>
+                        </tr>
+                        <tr>
+                            <td><strong>HTML5</strong></td>
+                            <td>-</td>
+                            <td>Structure des pages</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CSS3</strong></td>
+                            <td>-</td>
+                            <td>Styles, animations</td>
+                        </tr>
+                        <tr>
+                            <td><strong>JavaScript (ES6+)</strong></td>
+                            <td>ES6</td>
+                            <td>Interactivité, appels API</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Extensions PHP requises</h3>
+                <div class="card">
+                    <ul class="checklist">
+                        <li>pdo (PHP Data Objects)</li>
+                        <li>pdo_mysql (Driver MySQL pour PDO)</li>
+                        <li>json (Manipulation JSON)</li>
+                        <li>mbstring (Gestion chaînes multi-octets)</li>
+                        <li>session (Gestion des sessions)</li>
+                    </ul>
+                </div>
+
+                <h3>Navigateurs supportés</h3>
+                <div class="card">
+                    <ul>
+                        <li>Chrome 90+ ✅</li>
+                        <li>Firefox 88+ ✅</li>
+                        <li>Safari 14+ ✅</li>
+                        <li>Edge 90+ ✅</li>
+                        <li>Opera 76+ ✅</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>⚠️ Note :</strong> Internet Explorer n'est pas supporté (fin de vie en 2022)
+                </div>
+            </section>
+
+            <section id="database">
+                <h2>🗄️ Structure de la base de données</h2>
+
+                <h3>Modèle de données</h3>
+                <div class="alert alert-info">
+                    <strong>Nom de la base :</strong> <code>gestion_stock_complet</code><br>
+                    <strong>Encodage :</strong> utf8mb4<br>
+                    <strong>Collation :</strong> utf8mb4_unicode_ci
+                </div>
+
+                <h3>Table : users</h3>
+                <div class="card">
+                    <p><strong>Description :</strong> Stocke les utilisateurs de l'application</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Champ</th>
+                                <th>Type</th>
+                                <th>Contraintes</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>id</td>
+                                <td>INT</td>
+                                <td>PRIMARY KEY, AUTO_INCREMENT</td>
+                                <td>Identifiant unique</td>
+                            </tr>
+                            <tr>
+                                <td>username</td>
+                                <td>VARCHAR(50)</td>
+                                <td>UNIQUE, NOT NULL</td>
+                                <td>Nom d'utilisateur</td>
+                            </tr>
+                            <tr>
+                                <td>email</td>
+                                <td>VARCHAR(100)</td>
+                                <td>UNIQUE, NOT NULL</td>
+                                <td>Adresse email</td>
+                            </tr>
+                            <tr>
+                                <td>password_hash</td>
+                                <td>VARCHAR(255)</td>
+                                <td>NOT NULL</td>
+                                <td>Mot de passe hashé</td>
+                            </tr>
+                            <tr>
+                                <td>is_active</td>
+                                <td>TINYINT(1)</td>
+                                <td>DEFAULT 1</td>
+                                <td>Compte actif (1) ou non (0)</td>
+                            </tr>
+                            <tr>
+                                <td>created_at</td>
+                                <td>TIMESTAMP</td>
+                                <td>DEFAULT CURRENT_TIMESTAMP</td>
+                                <td>Date de création</td>
+                            </tr>
+                            <tr>
+                                <td>last_login</td>
+                                <td>TIMESTAMP</td>
+                                <td>NULL</td>
+                                <td>Dernière connexion</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="code-block">
+                        <pre>
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    is_active TINYINT(1) DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_login TIMESTAMP NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;</pre>
+                </div>
+
+                <h3>Table : products</h3>
+                <div class="card">
+                    <p><strong>Description :</strong> Stocke les produits et leurs stocks</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Champ</th>
+                                <th>Type</th>
+                                <th>Contraintes</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>id</td>
+                                <td>INT</td>
+                                <td>PRIMARY KEY, AUTO_INCREMENT</td>
+                                <td>Identifiant unique</td>
+                            </tr>
+                            <tr>
+                                <td>nom</td>
+                                <td>VARCHAR(100)</td>
+                                <td>NOT NULL</td>
+                                <td>Nom du produit</td>
+                            </tr>
+                            <tr>
+                                <td>stock</td>
+                                <td>INT</td>
+                                <td>DEFAULT 0</td>
+                                <td>Quantité en stock</td>
+                            </tr>
+                            <tr>
+                                <td>created_at</td>
+                                <td>TIMESTAMP</td>
+                                <td>DEFAULT CURRENT_TIMESTAMP</td>
+                                <td>Date de création</td>
+                            </tr>
+                            <tr>
+                                <td>updated_at</td>
+                                <td>TIMESTAMP</td>
+                                <td>DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP</td>
+                                <td>Date de modification</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="code-block">
+                        <pre>
+CREATE TABLE products (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nom VARCHAR(100) NOT NULL,
+    stock INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;</pre>
+                </div>
+
+                <h3>Données de test</h3>
+                <div class="card">
+                    <h4>Utilisateur administrateur par défaut</h4>
+                    <div class="code-block">
+                        <pre>
+-- Username: admin
+-- Email: admin@exemple.com
+-- Password: admin123
+INSERT INTO users (username, email, password_hash) VALUES 
+('admin', 'admin@exemple.com', '$2y$10$hash_du_password');</pre>
+
+                    <h4>Produits de démonstration</h4>
+                    <div class="code-block">
+                        <pre>
+INSERT INTO products (nom, stock) VALUES
+('Stylo bleu', 50),
+('Cahier A4', 25),
+('Agrafeuse', 3),
+('Ramette papier', 15),
+('Classeur', 2);</pre>
+                </div>
+            </section>
+
+            <section id="architecture">
+                <h2>🏗️ Architecture de l'application</h2>
+
+                <h3>Structure des dossiers</h3>
+                <div class="code-block">
+                    <pre>
+gestion-stock/
+│
+├── config/
+│   └── database.php              # Configuration PDO et classe Database (Singleton)
+│
+├── classes/
+│   ├── Auth.php                  # Gestion authentification (login, logout, register)
+│   └── Product.php               # Gestion produits (CRUD complet)
+│
+├── api/
+│   ├── middleware.php            # Vérification authentification + sécurité
+│   ├── get_products.php          # API: récupérer tous les produits
+│   ├── add_product.php           # API: ajouter/modifier un produit
+│   ├── delete_product.php        # API: supprimer un produit
+│   ├── update_stock.php          # API: augmenter/diminuer stock
+│   └── export_csv.php            # API: générer et télécharger CSV
+│
+├── css/
+│   └── styles.css                # Tous les styles de l'application
+│
+├── js/
+│   └── app.js                    # Logique JavaScript (appels API, DOM)
+│
+├── sql/
+│   └── create_database.sql       # Script de création de la BDD
+│
+├── images/
+│   └── icone.png                 # Favicon de l'application
+│
+├── index.php                     # Page principale (liste des produits)
+├── login.php                     # Page de connexion
+├── logout.php                    # Script de déconnexion
+├── admin.php                     # Page d'administration (users)
+├── test_installation.php         # Script de diagnostic
+└── README.md                     # Documentation du projet</pre>
+                </div>
+
+                <h3>Patterns et architecture</h3>
+                <div class="card">
+                    <h4>🔷 Singleton pattern</h4>
+                    <p>La classe <code>Database</code> utilise le pattern Singleton pour garantir une seule connexion PDO dans toute l'application, évitant les connexions multiples inutiles.</p>
+                </div>
+
+                <div class="card">
+                    <h4>🔷 Architecture MVC (simplifiée)</h4>
+                    <ul>
+                        <li><strong>Model :</strong> Classes Auth et Product (logique métier + accès BDD)</li>
+                        <li><strong>View :</strong> Fichiers .php (HTML + CSS)</li>
+                        <li><strong>Controller :</strong> APIs dans le dossier api/</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>🔷 API REST</h4>
+                    <p>Communication Frontend ↔ Backend via APIs REST retournant du JSON. 
+                      <br>  Méthode POST pour toutes les opérations de modification.</p>
+                </div>
+
+                <div class="card">
+                    <h4>🔷 Séparation des responsabilités</h4>
+                    <ul>
+                        <li><strong>config/</strong> : Configuration et connexion</li>
+                        <li><strong>classes/</strong> : Logique métier</li>
+                        <li><strong>api/</strong> : Points d'entrée API</li>
+                        <li><strong>css/js/</strong> : Présentation et interactivité</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="user-stories">
+                <h2>👤 User stories</h2>
+
+                <div class="user-story">
+                    <strong>US-01 : Connexion</strong><br>
+                    En tant qu'<em>utilisateur</em>, je veux <em>me connecter avec mes identifiants</em> afin de <em>accéder à l'application de gestion de stock</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-02 : Visualisation des stocks</strong><br>
+                    En tant qu'<em>utilisateur connecté</em>, je veux <em>voir la liste de tous les produits</em> afin de <em>connaître l'état actuel de mon inventaire</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-03 : Ajout de produit</strong><br>
+                    En tant qu'<em>utilisateur connecté</em>, je veux <em>ajouter un nouveau produit avec son stock initial</em> afin de <em>l'intégrer à mon inventaire</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-04 : Modification de produit</strong><br>
+                    En tant qu'<em>utilisateur connecté</em>, je veux <em>modifier le nom ou le stock d'un produit</em> afin de <em>corriger des erreurs ou mettre à jour les informations</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-05 : Suppression de produit</strong><br>
+                    En tant qu'<em>utilisateur connecté</em>, je veux <em>supprimer un produit de la liste</em> afin de <em>retirer les produits obsolètes ou en erreur</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-06 : Ajout au stock</strong><br>
+                    En tant qu'<em>utilisateur connecté</em>, je veux <em>augmenter rapidement le stock d'un produit</em> afin de <em>enregistrer une réception de marchandise</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-07 : Retrait du stock</strong><br>
+                    En tant qu'<em>utilisateur connecté</em>, je veux <em>diminuer le stock d'un produit</em> afin de <em>enregistrer une vente ou une sortie</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-08 : Alertes stock faible</strong><br>
+                    En tant qu'<em>utilisateur connecté</em>, je veux <em>être alerté visuellement et par un son quand un stock devient faible (≤5)</em> afin de <em>anticiper le réapprovisionnement</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-09 : Statistiques</strong><br>
+                    En tant qu'<em>utilisateur connecté</em>, je veux <em>voir des statistiques (total produits, stock total, alertes)</em> afin de <em>avoir une vue d'ensemble rapide</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-10 : Export CSV</strong><br>
+                    En tant qu'<em>utilisateur connecté</em>, je veux <em>exporter les données en CSV</em> afin de <em>les analyser dans Excel ou les archiver</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-11 : Administration utilisateurs</strong><br>
+                    En tant qu'<em>administrateur</em>, je veux <em>créer de nouveaux utilisateurs et voir la liste complète</em> afin de <em>gérer les accès à l'application</em>.
+                </div>
+
+                <div class="user-story">
+                    <strong>US-12 : Déconnexion</strong><br>
+                    En tant qu'<em>utilisateur connecté</em>, je veux <em>me déconnecter de l'application</em> afin de <em>sécuriser mon compte</em>.
+                </div>
+            </section>
+
+            <section id="maquettes">
+                <h2>🎨 Maquettes et interface</h2>
+
+                <h3>Page de connexion (login.php)</h3>
+                <div class="wireframe">
+                    <div class="wireframe-title">🔐 Écran de connexion</div>
+                    <div class="wireframe-description">
+                        <p><strong>Éléments :</strong></p>
+                        <ul style="text-align: left; display: inline-block;">
+                            <li>Logo/Titre de l'application centré</li>
+                            <li>Formulaire avec 2 champs : Username/Email + Password</li>
+                            <li>Bouton "Se connecter" mis en évidence</li>
+                            <li>Encart avec identifiants de démo</li>
+                            <li>Messages d'erreur/succès au-dessus du formulaire</li>
+                        </ul>
+                        <p><strong>Style :</strong> Fond dégradé violet, conteneur blanc centré, design moderne</p>
+                    </div>
+                </div>
+
+                <h3>Page principale (index.php)</h3>
+                <div class="wireframe">
+                    <div class="wireframe-title">📦 Tableau de bord</div>
+                    <div class="wireframe-description">
+                        <p><strong>Structure :</strong></p>
+                        <ul style="text-align: left; display: inline-block;">
+                            <li><strong>En-tête :</strong> Titre + Année dynamique</li>
+                            <li><strong>Barre utilisateur :</strong> Nom + bouton Déconnexion (en haut à droite)</li>
+                            <li><strong>Statistiques :</strong> 3 cartes horizontales (Produits / Stock Total / Alertes)</li>
+                            <li><strong>Formulaire :</strong> Champs Nom + Stock + Boutons (Ajouter / Exporter CSV)</li>
+                            <li><strong>Grille de produits :</strong> Cartes en grille responsive avec nom, stock, boutons (+/- / Modifier / Supprimer)</li>
+                        </ul>
+                        <p><strong>Couleurs :</strong> Fond blanc, cartes avec ombre, boutons colorés, alerte rouge pour stock faible</p>
+                    </div>
+                </div>
+
+                <h3>Page d'administration (admin.php)</h3>
+                <div class="wireframe">
+                    <div class="wireframe-title">👨‍💼 Administration</div>
+                    <div class="wireframe-description">
+                        <p><strong>Sections :</strong></p>
+                        <ul style="text-align: left; display: inline-block;">
+                            <li>Lien retour vers l'application</li>
+                            <li><strong>Formulaire création :</strong> Username, Email, Password + Bouton</li>
+                            <li><strong>Tableau utilisateurs :</strong> ID, Username, Email, Dates, Statut</li>
+                            <li><strong>Statistiques :</strong> Total, Actifs, Connectés</li>
+                            <li><strong>Actions rapides :</strong> Liens vers app, déconnexion, test système</li>
+                        </ul>
+                        <p><strong>Accès :</strong> Réservé uniquement au user "admin"</p>
+                    </div>
+                </div>
+
+                <h3>Charte graphique</h3>
+                <div class="card">
+                    <h4>🎨 Couleurs principales</h4>
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 15px;">
+                        <div style="text-align: center;">
+                            <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; margin-bottom: 10px;"></div>
+                            <strong>Primaire</strong><br>
+                            <code>#667eea → #764ba2</code>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="width: 100px; height: 100px; background: #28a745; border-radius: 10px; margin-bottom: 10px;"></div>
+                            <strong>Succès</strong><br>
+                            <code>#28a745</code>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="width: 100px; height: 100px; background: #dc3545; border-radius: 10px; margin-bottom: 10px;"></div>
+                            <strong>Danger/Alerte</strong><br>
+                            <code>#dc3545</code>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="width: 100px; height: 100px; background: #ffc107; border-radius: 10px; margin-bottom: 10px;"></div>
+                            <strong>Avertissement</strong><br>
+                            <code>#ffc107</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4>✏️ Typographie</h4>
+                    <ul>
+                        <li><strong>Police :</strong> -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif</li>
+                        <li><strong>Taille de base :</strong> 16px</li>
+                        <li><strong>Titres :</strong> Gras, couleur #667eea</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>🎭 Éléments UI</h4>
+                    <ul>
+                        <li><strong>Boutons :</strong> Coins arrondis (8-10px), dégradés, effet hover avec translateY</li>
+                        <li><strong>Cartes :</strong> Fond blanc, box-shadow, border-radius 15px</li>
+                        <li><strong>Formulaires :</strong> Champs avec bordure grise claire, focus bleu/violet</li>
+                        <li><strong>Alertes :</strong> Couleur de fond + bordure gauche épaisse</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="securite">
+                <h2>🔒 Sécurité</h2>
+
+                <div class="alert alert-warning">
+                    <strong>⚠️ Important :</strong> La sécurité est une priorité absolue. 
+                  <br>  Toutes les mesures suivantes doivent être implémentées.
+                </div>
+
+                <h3>Protection contre les attaques</h3>
+
+                <div class="card">
+                    <h4>🛡️ Protection XSS (Cross-Site Scripting)</h4>
+                    <p><strong>Mesure :</strong> Échapper toutes les sorties utilisateur avec <code>htmlspecialchars()</code></p>
+                    <div class="code-block">
+// Exemple d'utilisation
+echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');</div>
+                    <p><strong>Où l'appliquer :</strong></p>
+                    <ul class="checklist">
+                        <li>Affichage des noms de produits</li>
+                        <li>Affichage des usernames</li>
+                        <li>Affichage des emails</li>
+                        <li>Tout contenu venant de la BDD ou de l'utilisateur</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>🛡️ Protection injection SQL</h4>
+                    <p><strong>Mesure :</strong> Utiliser exclusivement les requêtes préparées PDO</p>
+                    <div class="code-block">
+                        <pre>
+// ✅ BON - Requête préparée
+$stmt = $db->prepare("SELECT * FROM products WHERE id = ?");
+$stmt->execute([$id]);
+
+// ❌ MAUVAIS - Injection possible
+$result = $db->query("SELECT * FROM products WHERE id = $id");</pre></div>
+                    <p><strong>Règle :</strong> JAMAIS de concaténation de variables dans les requêtes SQL</p>
+                </div>
+
+                <div class="card">
+                    <h4>🛡️ Protection CSRF (Cross-Site Request Forgery)</h4>
+                    <p><strong>Mesure :</strong> Token CSRF dans tous les formulaires</p>
+                    <div class="code-block">
+                        <pre>
+// Génération du token
+$token = bin2hex(random_bytes(32));
+$_SESSION['csrf_token'] = $token;
+
+// Validation
+if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+    die('Token invalide');
+}</pre></div>
+                    <p><strong>Où l'appliquer :</strong> Formulaire de login, toutes les APIs de modification</p>
+                </div>
+
+                <div class="card">
+                    <h4>🛡️ Sécurisation des mots de passe</h4>
+                    <p><strong>Mesures :</strong></p>
+                    <ul class="checklist">
+                        <li>Utiliser <code>password_hash()</code> avec PASSWORD_DEFAULT</li>
+                        <li>Vérifier avec <code>password_verify()</code></li>
+                        <li>Longueur minimale : 6 caractères</li>
+                        <li>Ne JAMAIS stocker en clair</li>
+                        <li>Ne JAMAIS transmettre par email</li>
+                    </ul>
+                    <div class="code-block">
+                        <pre>
+// Hashage lors de l'inscription
+$hash = password_hash($password, PASSWORD_DEFAULT);
+
+// Vérification lors du login
+if (password_verify($password, $hash)) {
+    // OK
+}</pre>
+                </div>
+
+                <div class="card">
+                    <h4>🛡️ Gestion des sessions</h4>
+                    <p><strong>Mesures de sécurité :</strong></p>
+                    <ul class="checklist">
+                        <li>Démarrer la session avec <code>session_start()</code></li>
+                        <li>Régénérer l'ID de session après login</li>
+                        <li>Définir une durée de vie (2 heures)</li>
+                        <li>Détruire complètement à la déconnexion</li>
+                        <li>Cookies avec flags HttpOnly et Secure (HTTPS)</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>🛡️ Validation des entrées</h4>
+                    <p><strong>Principes :</strong></p>
+                    <ul class="checklist">
+                        <li>Valider côté serveur (jamais seulement client)</li>
+                        <li>Vérifier les types (int, string, email)</li>
+                        <li>Vérifier les longueurs (min/max)</li>
+                        <li>Nettoyer avec <code>trim()</code></li>
+                        <li>Rejeter les valeurs invalides</li>
+                    </ul>
+                </div>
+
+                <h3>En-têtes de sécurité HTTP</h3>
+                <div class="card">
+                    <p>À définir dans le middleware :</p>
+                    <div class="code-block">
+                        <pre>
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('X-XSS-Protection: 1; mode=block');</pre>
+                    </div>
+                </div>
+
+                <h3>Contrôle d'accès</h3>
+                <div class="card">
+                    <ul class="checklist">
+                        <li>Middleware vérifiant l'authentification sur toutes les pages protégées</li>
+                        <li>Vérification du header X-Requested-With pour les APIs</li>
+                        <li>Page admin accessible uniquement par username = 'admin'</li>
+                        <li>Redirection vers login.php si non authentifié</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="planning">
+                <h2>📅 Planning de développement</h2>
+
+                <div class="alert alert-info">
+                    <strong>Durée totale estimée :</strong> 4-6 semaines (1-2h par jour)<br>
+                    <strong>Niveau requis :</strong> Débutant avec connaissance des bases HTML/CSS/PHP
+                </div>
+
+                <h3>Découpage par sprint</h3>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h4>Sprint 1 : Infrastructure (3-5 jours)</h4>
+                        <ul class="checklist">
+                            <li>Créer la base de données MySQL</li>
+                            <li>Créer les tables users et products</li>
+                            <li>Créer config/database.php (classe Singleton)</li>
+                            <li>Tester la connexion PDO</li>
+                            <li>Insérer les données de test</li>
+                        </ul>
+                        <p><strong>Livrable :</strong> Base de données opérationnelle + connexion PDO fonctionnelle</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Sprint 2 : Authentification (4-6 jours)</h4>
+                        <ul class="checklist">
+                            <li>Créer classes/Auth.php</li>
+                            <li>Implémenter login() avec password_verify</li>
+                            <li>Implémenter logout() avec destruction session</li>
+                            <li>Implémenter register() pour admin</li>
+                            <li>Créer login.php (interface + traitement)</li>
+                            <li>Créer logout.php</li>
+                            <li>Créer api/middleware.php</li>
+                            <li>Tester le système de connexion</li>
+                        </ul>
+                        <p><strong>Livrable :</strong> Système d'authentification complet et sécurisé</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Sprint 3 : Gestion des produits - Backend (5-7 jours)</h4>
+                        <ul class="checklist">
+                            <li>Créer classes/Product.php</li>
+                            <li>Implémenter getAllProducts()</li>
+                            <li>Implémenter addProduct()</li>
+                            <li>Implémenter updateProduct()</li>
+                            <li>Implémenter deleteProduct()</li>
+                            <li>Implémenter addStock() et reduceStock()</li>
+                            <li>Implémenter getStats()</li>
+                            <li>Tester toutes les méthodes</li>
+                        </ul>
+                        <p><strong>Livrable :</strong> Classe Product complète avec toutes les opérations CRUD</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Sprint 4 : APIs REST (4-5 jours)</h4>
+                        <ul class="checklist">
+                            <li>Créer api/get_products.php</li>
+                            <li>Créer api/add_product.php (mode ajout + modification)</li>
+                            <li>Créer api/delete_product.php</li>
+                            <li>Créer api/update_stock.php</li>
+                            <li>Tester toutes les APIs avec Postman</li>
+                            <li>Vérifier les réponses JSON</li>
+                        </ul>
+                        <p><strong>Livrable :</strong> APIs REST fonctionnelles retournant du JSON</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Sprint 5 : Interface utilisateur (6-8 jours)</h4>
+                        <ul class="checklist">
+                            <li>Créer index.php (structure HTML)</li>
+                            <li>Créer css/styles.css (tous les styles)</li>
+                            <li>Créer js/app.js (fonctions de base)</li>
+                            <li>Implémenter loadProducts()</li>
+                            <li>Implémenter addProduct()</li>
+                            <li>Implémenter deleteProduct()</li>
+                            <li>Implémenter updateStock() (+ et -)</li>
+                            <li>Implémenter updateStats()</li>
+                            <li>Ajouter animations et effets visuels</li>
+                            <li>Tester l'application complète</li>
+                        </ul>
+                        <p><strong>Livrable :</strong> Interface complète et fonctionnelle</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Sprint 6 : Fonctionnalités avancées (4-5 jours)</h4>
+                        <ul class="checklist">
+                            <li>Implémenter generateCSV() dans Product.php</li>
+                            <li>Créer api/export_csv.php</li>
+                            <li>Implémenter exportCSV() en JavaScript</li>
+                            <li>Créer admin.php (page d'administration)</li>
+                            <li>Ajouter gestion des utilisateurs</li>
+                            <li>Tester l'export CSV</li>
+                        </ul>
+                        <p><strong>Livrable :</strong> Export CSV + Page admin opérationnels</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Sprint 7 : Tests et finalisation (3-4 jours)</h4>
+                        <ul class="checklist">
+                            <li>Créer test_installation.php</li>
+                            <li>Tests de sécurité (XSS, CSRF, SQL Injection)</li>
+                            <li>Tests responsive (mobile, tablette)</li>
+                            <li>Tests multi-navigateurs</li>
+                            <li>Corrections de bugs</li>
+                            <li>Optimisations performance</li>
+                            <li>Rédiger le README.md</li>
+                        </ul>
+                        <p><strong>Livrable :</strong> Application testée et documentée, prête à l'emploi</p>
+                    </div>
+                </div>
+
+                <h3>Critères de succès du projet</h3>
+                <div class="card">
+                    <ul class="checklist">
+                        <li>Toutes les fonctionnalités listées sont implémentées</li>
+                        <li>Aucune faille de sécurité majeure (XSS, CSRF, SQL Injection)</li>
+                        <li>L'application fonctionne sur Chrome, Firefox, Safari, Edge</li>
+                        <li>L'interface est responsive (mobile, tablette, desktop)</li>
+                        <li>Les tests de test_installation.php passent tous au vert</li>
+                        <li>La documentation (README.md) est complète</li>
+                        <li>Le code est commenté et lisible</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h2>📦 Livrables attendus</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Livrable</th>
+                            <th>Description</th>
+                            <th>Format</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Code source</strong></td>
+                            <td>Tous les fichiers PHP, CSS, JavaScript</td>
+                            <td>Dossier complet</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Base de données</strong></td>
+                            <td>Script SQL de création</td>
+                            <td>create_database.sql</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Documentation</strong></td>
+                            <td>Installation, utilisation, architecture</td>
+                            <td>README.md</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Script de test</strong></td>
+                            <td>Diagnostic de l'installation</td>
+                            <td>test_installation.php</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Assets</strong></td>
+                            <td>Images, icônes</td>
+                            <td>Dossier images/</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2>📝 Notes importantes</h2>
+
+                <div class="alert alert-warning">
+                    <h4>Évolutions futures possibles</h4>
+                    <ul>
+                        <li>Ajout de catégories de produits</li>
+                        <li>Système de notification par email</li>
+                        <li>Historique des mouvements de stock</li>
+                        <li>Gestion des fournisseurs</li>
+                        <li>Codes-barres / QR codes</li>
+                        <li>Multi-entrepôts</li>
+                        <li>Statistiques avancées (graphiques)</li>
+                        <li>API publique pour intégrations tierces</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-info">
+                    <h4>Recommandations pour la production</h4>
+                    <ul>
+                        <li>Activer HTTPS (certificat SSL/TLS)</li>
+                        <li>Changer les mots de passe par défaut</li>
+                        <li>Configurer des sauvegardes automatiques de la BDD</li>
+                        <li>Activer les logs PHP et surveiller les erreurs</li>
+                        <li>Limiter les permissions des fichiers (chmod 644 pour PHP, 755 pour dossiers)</li>
+                        <li>Utiliser un .htaccess pour protéger les dossiers sensibles</li>
+                        <li>Mettre en place un système de monitoring</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4>📄 Document</h4>
+                    <p>Cahier des charges v1.0</p>
+                    <p>Application de Gestion de Stock</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>💻 Technologies</h4>
+                    <p>PHP 7.4+ / MySQL 5.7+</p>
+                    <p>HTML5 / CSS3 / JavaScript ES6</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>📅 Planning</h4>
+                    <p>Durée estimée : 4-6 semaines</p>
+                    <p>7 sprints de développement</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>🎯 Objectif</h4>
+                    <p>Solution simple et efficace</p>
+                    <p>Pour PME et artisans</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2);">
+                <p>Ce document constitue le cahier des charges complet pour le développement de l'application.</p>
+                <p style="opacity: 0.8; margin-top: 10px;">Toute modification doit faire l'objet d'un avenant.</p>
+            </div>
+        </footer>
+    </div>
+
+    <a href="#top" class="back-to-top" title="Retour en haut">↑</a>
+
+    <script>
+        // Scroll fluide
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Bouton retour en haut
+        const backToTop = document.querySelector('.back-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTop.style.display = 'flex';
+            } else {
+                backToTop.style.display = 'none';
+            }
+        });
+
+        // ================================================
+// 🕒 Affichage de la date et de l'heure en temps réel (format français)
+// ================================================
+function updateDateTime() {
+    // Crée un nouvel objet Date
+    const now = new Date();
+
+    // Options de formatage français
+    const options = {
+        weekday: 'long',   // jour de la semaine
+        day: '2-digit',    // jour du mois
+        month: 'long',     // mois complet
+        year: 'numeric',   // année complète
+        hour: '2-digit',   // heures sur 2 chiffres
+        minute: '2-digit', // minutes sur 2 chiffres
+        second: '2-digit'  // secondes sur 2 chiffres
+    };
+
+    // Convertit la date au format français avec heures
+    const dateTimeString = now.toLocaleDateString('fr-FR', options);
+
+    // Insère la date et l'heure dans le header
+    const dateTimeElement = document.getElementById('datetime');
+    if (dateTimeElement) {
+        dateTimeElement.textContent = dateTimeString;
+    }
+}
+
+// Met à jour chaque seconde
+setInterval(updateDateTime, 1000);
+// Appelle une première fois immédiatement
+updateDateTime();
+
+    </script>
+</body>
+</html>
